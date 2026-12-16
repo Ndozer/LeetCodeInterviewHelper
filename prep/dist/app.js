@@ -47,6 +47,37 @@ function logo(name,size=21){
  return `<img alt="" class="${size===72?'logo':''}" width="${size}" height="${size}" src="logos/${name.toLowerCase().replaceAll(' ','')}.png">`
 }
 let name='Google',country=countries[0],data=[],level='All',page=0,descending=true,request=0,loading=false,loadFailed=false
+const roles=[
+ {label:'Software Engineer',topics:['Array','String','Linked List','Hash Table','Binary Search','Tree','Binary Tree','Graph Theory','Dynamic Programming','Design']},
+ {label:'AI / ML Engineer',topics:['Math','Probability and Statistics','Matrix','Randomized','Reservoir Sampling','Divide and Conquer','Dynamic Programming']},
+ {label:'Data Engineer',topics:['Database','Data Stream','Hash Table','Sorting','Heap (Priority Queue)','Counting','Design']},
+ {label:'Backend Engineer',topics:['Database','Design','Data Stream','Hash Table','Queue','Graph Theory','Trie']},
+ {label:'Frontend Engineer',topics:['Array','String','String Matching','Stack','Tree','Binary Tree','Recursion']},
+ {label:'Embedded Systems Engineer',topics:['Bit Manipulation','Bitmask','Linked List','Queue','Stack','Simulation']},
+ {label:'Quantitative Finance',topics:['Math','Probability and Statistics','Dynamic Programming','Prefix Sum','Greedy','Binary Search']}
+]
+const roleSelect=$('#role')
+let role='',practiceQuestions=[]
+
+function questionsForRole({topics}){
+ return data.filter(r=>(r[4]||'').split(',').some(topic=>topics.includes(topic.trim())))
+}
+function refreshPractice(){
+ const selected=roles.find(option=>option.label===role)
+ practiceQuestions=selected?questionsForRole(selected):data
+ $('#role-note').textContent=selected&&!loading&&!loadFailed
+   ? `${practiceQuestions.length} of ${data.length} questions match ${selected.label} practice topics. Matches are based on topic tags.`
+   : 'Choose a target role to filter by related problem topics.'
+ if(!loading&&!loadFailed)profile()
+ render()
+ renderInsights()
+ resetMock()
+}
+roleSelect.onchange=()=>{
+ role=roleSelect.value
+ page=0
+ refreshPractice()
+}
 let saved=JSON.parse(localStorage.prepBookmarks||'{}')
 $('#count').textContent=Object.keys(saved).length
 const available=()=>Object.keys(companies).filter(n=>country===countries[0]||companies[n].locations.includes(countries.indexOf(country).toString(16))).sort()
@@ -91,9 +122,10 @@ function theme(){
 document.body.classList.toggle('dark',localStorage.prepMode==='dark')
 $('#theme').onclick=()=>{localStorage.prepMode=document.body.classList.toggle('dark')?'dark':'light';theme()}
 function profile(){
- const medium=data.filter(r=>r[1]==='MEDIUM').length
+ const questions=practiceQuestions
+ const medium=questions.filter(r=>r[1]==='MEDIUM').length
  const tip=['','Internship: Talk through a simple solution before optimising it. Prepare a project example that shows how you learned a new tool.','Spring week / Insight: Start with easy problems. Prepare a reason for choosing this company and a question about its teams.','Placement: Explain your contribution to a team project, including how you tested and debugged your work.','Graduate scheme: Compare time and space complexity, then explain a technical trade-off from a project.'][$('#program').selectedIndex]
- $('#profile').innerHTML=`<div class="profile">${logo(name,72)}<div class="bio"><h2>${name}</h2><p>${companies[name].bio}</p></div><div class="stat"><small>Problems</small><strong>${data.length}</strong></div><div class="stat"><small>Unique topics</small><strong>${new Set(data.flatMap(r=>(r[4]||'').split(', ')).filter(Boolean)).size}</strong></div><div class="stat"><small>Medium difficulty</small><strong>${Math.round(100*medium/(data.length||1))}%</strong></div></div>${tip?'<p id="tip">'+tip+'</p>':''}`
+ $('#profile').innerHTML=`<div class="profile">${logo(name,72)}<div class="bio"><h2>${name}</h2><p>${companies[name].bio}</p></div><div class="stat"><small>Problems</small><strong>${questions.length}</strong></div><div class="stat"><small>Unique topics</small><strong>${new Set(questions.flatMap(r=>(r[4]||'').split(', ')).filter(Boolean)).size}</strong></div><div class="stat"><small>Medium difficulty</small><strong>${questions.length?Math.round(100*medium/questions.length)+'%':'—'}</strong></div></div>${tip?'<p id="tip">'+tip+'</p>':''}`
 }
 $('#program').onchange=()=>{if(data.length)profile()}
 async function loadCompany(){
@@ -102,9 +134,8 @@ async function loadCompany(){
  $('#company input').value=name
  data=[];page=0;level='All';$('#query').value=''
  loading=true;loadFailed=false
- render()
- renderInsights()
- resetMock()
+ roleSelect.disabled=true
+ refreshPractice()
  $('#profile').textContent='Loading '+name+'...'
  try{
    const response=await fetch('data/'+encodeURIComponent(name)+'.json')
@@ -112,28 +143,29 @@ async function loadCompany(){
    const records=await response.json()
    if(id!==request)return
    data=records
-   profile()
  }catch{
    if(id!==request)return
    loadFailed=true
    $('#profile').textContent='Could not load questions. Select the company again to retry.'
  }
  loading=false
- render()
- renderInsights()
- resetMock()
+ roleSelect.innerHTML='<option value="">All roles</option>'+roles.map(option=>
+   `<option value="${option.label}">${option.label} (${questionsForRole(option).length})</option>`).join('')
+ roleSelect.value=role
+ roleSelect.disabled=!data.length
+ refreshPractice()
 }
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 const link=r=>`<a target="_blank" rel="noopener" href="${esc(r[3])}">${esc(r[0])}${icon('open',14)}</a>`
 function render(){
  $('#levels').innerHTML=['All','Easy','Medium','Hard'].map(l=>`<button class="${level===l?'active':''}">${l}</button>`).join('')
  const term=$('#query').value.trim().toLowerCase()
- const results=data.filter(r=>(level==='All'||r[1]===level.toUpperCase())&&(r[0]+' '+r[4]).toLowerCase().includes(term)).sort((a,b)=>(descending?1:-1)*(b[2]-a[2]))
+ const results=practiceQuestions.filter(r=>(level==='All'||r[1]===level.toUpperCase())&&(r[0]+' '+r[4]).toLowerCase().includes(term)).sort((a,b)=>(descending?1:-1)*(b[2]-a[2]))
  const start=page*10
  $('#rows').innerHTML=results.slice(start,start+10).map(r=>{
    const [title,d,f,url,t]=r,topics=t?t.split(', '):[],on=!!saved[url]
    return `<tr class="row"><td>${link(r)}</td><td><span class="level ${d}">${difficultyLabel(d)}</span></td><td title="${esc(t||'')}">${topics.slice(0,2).map(x=>'<span class="tag">'+esc(x)+'</span>').join('')}${topics.length>2?' +'+(topics.length-2):''}</td><td><div class="freq"><span><b style="width:${f}%"></b></span>${f}%</div></td><td><button class="mark ${on?'on':''}" aria-pressed="${on}" aria-label="Save ${esc(title)}" data-index="${data.indexOf(r)}">${icon('bookmark')}</button></td></tr>`
- }).join('')||`<tr><td colspan="5" class="empty">${loading?'Loading questions...':loadFailed?'Questions unavailable.':data.length?'No matching problems. Try another difficulty or search term.':'No questions available for this company.'}</td></tr>`
+ }).join('')||`<tr><td colspan="5" class="empty">${loading?'Loading questions...':loadFailed?'Questions unavailable.':practiceQuestions.length?'No matching problems. Try another difficulty or search term.':data.length?'No questions match this role’s topics. Try another role or select All roles.':'No questions available for this company.'}</td></tr>`
  $('#range').textContent=results.length?`${start+1}–${Math.min(results.length,start+10)} of ${results.length} problems`:'0 problems'
  $('#prev').disabled=!page;$('#next').disabled=start+10>=results.length
 }
@@ -164,7 +196,7 @@ $('#info').onclick=()=>{
  const source=additionalCompanies.has(name)
    ? '<p>This starter list contains up to three top-ranked questions per difficulty from Interview Solver&#39;s company tags.</p><a target="_blank" rel="noopener" href="https://interviewsolver.com/interview-questions/'+name.toLowerCase()+'">View '+name+' source '+icon('open')+'</a>'
    : '<p>This list uses a snapshot of the community dataset&#39;s &ldquo;Six Months&rdquo; file.</p><a target="_blank" rel="noopener" href="https://github.com/liquidslr/leetcode-company-wise-problems">View source dataset '+icon('open')+'</a>'
- modal(`<h2>About the data</h2>${source}<p>Frequency is a relative score. A score of 100% marks a top-ranked problem for this company. Interview counts are unavailable, so these scores cannot estimate interview odds or support comparisons across companies.</p><p>The difficulty chart counts each listed question once. The country filter uses curated company locations. Programme changes prep guidance. Questions cover all locations, programmes and seniority levels. Some links require LeetCode Premium.</p>`)
+ modal(`<h2>About the data</h2>${source}<p>Frequency is a relative score. A score of 100% marks a top-ranked problem for this company. Interview counts are unavailable, so these scores cannot estimate interview odds or support comparisons across companies.</p><p>The role filter matches problem tags to common practice topics for the selected role. The source data covers interviews across roles, locations and programmes. The country filter uses curated company locations, and the programme selection changes prep guidance. Some links require LeetCode Premium.</p>`)
 }
 
 const difficulties=['EASY','MEDIUM','HARD']
@@ -172,14 +204,15 @@ const difficultyLabel=d=>d[0]+d.slice(1).toLowerCase()
 const byFrequency=(a,b)=>b[2]-a[2]
 
 function renderInsights(){
- $('#insights').hidden=!data.length
- $('#frequency-chart').innerHTML=[...data].sort(byFrequency).slice(0,5).map(r=>`
+ const questions=practiceQuestions
+ $('#insights').hidden=!questions.length
+ $('#frequency-chart').innerHTML=[...questions].sort(byFrequency).slice(0,5).map(r=>`
    <li>${link(r)}<span class="chart-track" aria-hidden="true"><span style="width:${r[2]}%"></span></span><strong>${r[2]}%</strong></li>`).join('')
- const counts=difficulties.map(d=>data.filter(r=>r[1]===d).length)
- const shares=counts.map(count=>data.length?count/data.length*100:0)
- $('#difficulty-chart').innerHTML=data.length?`
+ const counts=difficulties.map(d=>questions.filter(r=>r[1]===d).length)
+ const shares=counts.map(count=>questions.length?count/questions.length*100:0)
+ $('#difficulty-chart').innerHTML=questions.length?`
    <div class="donut" aria-hidden="true" style="--easy-stop:${shares[0]}%;--medium-stop:${shares[0]+shares[1]}%">
-     <span>${data.length}<small>questions</small></span>
+     <span>${questions.length}<small>questions</small></span>
    </div>
    <ul class="legend">${difficulties.map((d,i)=>`<li class="share-${d.toLowerCase()}"><span>${difficultyLabel(d)}</span><strong>${Math.round(shares[i])}% (${counts[i]})</strong></li>`).join('')}</ul>`:''
 }
@@ -187,19 +220,19 @@ function renderInsights(){
 let mockPicks=[]
 function resetMock(){
  mockPicks=[]
- $('#generate-mock').disabled=!data.length
+ $('#generate-mock').disabled=!practiceQuestions.length
  $('#generate-mock').textContent='Generate mock test'
  $('#mock-result').replaceChildren()
- $('#mock-description').textContent=data.length
-   ? 'Practise one Easy, one Medium and one Hard question where available in the '+name+' list.'
-   : loading?'Loading company questions...':'Mock tests require a company question list.'
+ $('#mock-description').textContent=practiceQuestions.length
+   ? 'Practise one Easy, one Medium and one Hard question where available in this practice list.'
+   : loading?'Loading company questions...':'Mock tests require questions in the selected practice list.'
 }
 
 $('#generate-mock').onclick=()=>{
  const previous=new Map(mockPicks.map(r=>[r[1],r[3]]))
  const missing=[]
  mockPicks=difficulties.flatMap(d=>{
-   const pool=[...new Map(data.filter(r=>r[1]===d).sort(byFrequency).map(r=>[r[3],r])).values()].slice(0,5)
+   const pool=[...new Map(practiceQuestions.filter(r=>r[1]===d).sort(byFrequency).map(r=>[r[3],r])).values()].slice(0,5)
    if(!pool.length){missing.push(difficultyLabel(d));return []}
    const alternatives=pool.filter(r=>r[3]!==previous.get(d))
    const choices=alternatives.length?alternatives:pool
@@ -207,7 +240,7 @@ $('#generate-mock').onclick=()=>{
  })
  $('#mock-result').innerHTML=`<ul class="mock-questions">${mockPicks.map(r=>`
    <li><span class="level ${r[1]}">${difficultyLabel(r[1])}</span>${link(r)}</li>`).join('')}</ul>
-   ${missing.length?'<p>Unavailable in this company list: '+missing.join(', ')+'.</p>':''}`
+   ${missing.length?'<p>Unavailable in this practice list: '+missing.join(', ')+'.</p>':''}`
  $('#generate-mock').textContent='Generate another test'
 }
 

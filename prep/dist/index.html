@@ -8,7 +8,14 @@
   <p class="hero-prompt"><span id="hero-message">Struggling to prepare for an interview?</span><span id="typing-message" aria-hidden="true"></span></p>
   <button id="pause-messages" type="button" aria-pressed="false">Pause messages</button>
 </div>
-<div class="controls"><div id="company"></div><div id="country"></div><label class="field"><i data-i="case"></i><select aria-label="Programme" id="program"><option>All programmes</option><option>Internship</option><option>Spring week / Insight</option><option>Placement</option><option>Graduate scheme</option></select><i data-i="down"></i></label></div></section>
+<div class="controls">
+  <div id="company"></div>
+  <label class="field"><i data-i="case"></i><select id="role" aria-label="Target role" aria-describedby="role-note" disabled><option value="">All roles</option></select><i data-i="down"></i></label>
+  <div id="country"></div>
+  <label class="field"><i data-i="case"></i><select aria-label="Programme" id="program"><option>All programmes</option><option>Internship</option><option>Spring week / Insight</option><option>Placement</option><option>Graduate scheme</option></select><i data-i="down"></i></label>
+</div>
+<p id="role-note" aria-live="polite">Choose a target role to filter by related problem topics.</p>
+</section>
 <section id="profile"></section>
 <section id="insights" class="insights" aria-label="Company insights" hidden>
   <div class="panel">

@@ -7,7 +7,7 @@
 @media(max-width:740px){.wrap{width:94%}.hero{margin-top:16px;padding:22px 16px}.hero p{font-size:15px}.controls,.filters{flex-direction:column;align-items:stretch;margin-top:18px}.controls{gap:8px}.filters .field{width:100%}h1{font-size:32px;margin-top:26px}.profile{flex-wrap:wrap;gap:12px}.bio{min-width:65%}.logo{width:52px;height:52px;padding:7px}.stat{flex:1;border:0;padding:0}.stat strong,h2{font-size:20px}#profile{padding:16px}.heading{align-items:start;gap:0}#info{font-size:13px;padding:4px;white-space:nowrap}#levels button{flex:1;padding:8px 5px;justify-content:center}.row{padding:12px 10px;grid-template-columns:44% 24% 22% 10%}.row>:nth-child(3),.freq span,.row a svg{display:none}.row a,.labels,.labels button{font-size:13px}.mark{padding:6px}.brand{font-size:20px}#theme{padding:8px}.bottom{font-size:12px}.bottom button{padding:7px}.menu{width:100%}}
 @media(prefers-reduced-motion:reduce){}
 
-@media(min-width:741px){.controls>label{width:32%}}
+@media(min-width:741px){.controls>label{flex:1;min-width:0}}
 @media(max-width:740px){.stat small{font-size:12px}.labels button{font-size:12px}.row a{overflow-wrap:anywhere}}
 #sort{font-variant-numeric:tabular-nums}
 
@@ -77,4 +77,9 @@
   .table th:nth-child(2) { width: 23%; }
   .table th:nth-child(4) { width: 24%; }
   .table th:nth-child(5) { width: 10%; }
+}
+
+.hero #role-note { margin-top: 10px; font-size: 14px; }
+@media (min-width:741px) and (max-width:1000px) {
+  .controls { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
