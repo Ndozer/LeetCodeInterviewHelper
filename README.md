@@ -24,3 +24,7 @@ Open [localhost:8000](http://localhost:8000). The site uses HTML, CSS and vanill
 Frequency scores rank practice priorities within each company. A score of 100% marks a top-ranked problem in that list. Interview counts are unavailable, so the scores cannot estimate the odds of seeing a question. The difficulty chart shows the mix within the practice list. Country and programme selections leave the underlying company-wide question data pooled across locations and roles.
 
 Most lists use snapshots from the [LeetCode company-wise problems dataset](https://github.com/liquidslr/leetcode-company-wise-problems). ARM, Roku, Qualcomm, Dropbox and Reddit use starter selections from [Interview Solver's company lists](https://interviewsolver.com/interview-questions). The site's **About the data** dialog links to the source for the selected company. Some questions require LeetCode Premium.
+
+## Contributors
+
+- [Ndozer](https://github.com/Ndozer) — project owner and contributor
