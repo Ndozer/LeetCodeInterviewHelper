@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Leet the Interview</title><link rel="stylesheet" href="style.css"></head>
+<body><header><div class="wrap flex"><strong class="brand"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 36 36" fill="none"><rect x="1" y="1" width="34" height="34" rx="9" fill="var(--soft)"/><path d="m13 12-6 6 6 6m10-12 6 6-6 6m-3-14-4 16" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Leet the Interview</strong><button id="saved"><i data-i="bookmark"></i>Saved <b id="count">0</b></button><button aria-label="Toggle dark mode" id="theme"><i data-i="moon"></i></button></div></header>
+<main class="wrap">
+<section class="hero">
+<h1>Leet the Interview</h1>
+<div class="hero-message flex">
+  <p class="hero-prompt"><span id="hero-message">Struggling to prepare for an interview?</span><span id="typing-message" aria-hidden="true"></span></p>
+  <button id="pause-messages" type="button" aria-pressed="false">Pause messages</button>
+</div>
+<div class="controls"><div id="company"></div><div id="country"></div><label class="field"><i data-i="case"></i><select aria-label="Programme" id="program"><option>All programmes</option><option>Internship</option><option>Spring week / Insight</option><option>Placement</option><option>Graduate scheme</option></select><i data-i="down"></i></label></div></section>
+<section id="profile"></section>
+<section id="insights" class="insights" aria-label="Company insights" hidden>
+  <div class="panel">
+    <h2>Top-ranked questions</h2>
+    <p>Relative frequency scores help you prioritise your practice.</p>
+    <ol id="frequency-chart" class="chart"></ol>
+  </div>
+  <div class="panel">
+    <h2>Difficulty breakdown</h2>
+    <p>Share of questions in this practice list.</p>
+    <div id="difficulty-chart" class="difficulty-chart"></div>
+  </div>
+</section>
+<section id="mock" class="panel mock" aria-labelledby="mock-title">
+  <div class="flex mock-heading">
+    <div><h2 id="mock-title">Mock test</h2><p id="mock-description">Select a company to build a practice set.</p></div>
+    <button id="generate-mock" type="button" disabled>Generate mock test</button>
+  </div>
+  <div id="mock-result" aria-live="polite"></div>
+</section>
+<div class="flex heading"><h2 id="predictions-title">LeetCode predictions</h2><button id="info"><i data-i="info"></i>About the data</button></div>
+<p id="prediction-note">Ranked by reported frequency. Interview odds are unavailable from this data.</p>
+<div class="flex filters"><div id="levels"></div><label class="field"><i data-i="search"></i><input id="query" placeholder="Search problems..." aria-label="Search problems and topics"></label></div>
+<div class="table"><table aria-labelledby="predictions-title" aria-describedby="prediction-note">
+<thead><tr class="row labels"><th scope="col">Problem</th><th scope="col">Difficulty</th><th scope="col">Topics</th><th scope="col" aria-sort="descending"><button id="sort">Frequency &darr;</button></th><th scope="col"><span class="visually-hidden">Save</span></th></tr></thead>
+<tbody id="rows"></tbody>
+</table></div>
+<div class="flex bottom"><span id="range"></span><button id="prev">Previous</button><button id="next">Next</button></div>
+</main><dialog><button id="close" aria-label="Close">✕</button><article></article></dialog>
+<script src="app.js"></script></body></html>
