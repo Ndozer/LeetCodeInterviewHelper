@@ -11,12 +11,16 @@
 @media(max-width:740px){.stat small{font-size:12px}.labels button{font-size:12px}.row a{overflow-wrap:anywhere}}
 #sort{font-variant-numeric:tabular-nums}
 
-.hero-message { flex-wrap: wrap; }
-.hero-prompt { color: var(--muted); font-weight: 550; min-height: 1.5em; }
-#typing-message { display: none; }
-#typing-message.typing { display: inline; }
-#typing-message.typing::after { content: ''; border-right: 2px solid var(--accent); margin-left: 2px; }
-#pause-messages { color: var(--muted); border: 1px solid var(--line); background: var(--card); }
+.hero-message { align-items: start; }
+.hero-prompt { display: grid; flex: 1; min-width: 0; color: var(--muted); font-weight: 550; }
+.hero-prompt > span { grid-area: 1 / 1; }
+.prompt-size, #untyped-text { visibility: hidden; }
+#typed-text::after { content: ''; position: absolute; border-left: 2px solid var(--accent); height: 1em; margin-top: .2em; }
+#pause-messages { flex-shrink: 0; min-width: 10em; justify-content: center; color: var(--muted); border: 1px solid var(--line); background: var(--card); }
+@media (max-width:480px) {
+  .hero-message { flex-direction: column; }
+  .hero-prompt { width: 100%; }
+}
 .company-initial {
   display: inline-grid;
   place-items: center;

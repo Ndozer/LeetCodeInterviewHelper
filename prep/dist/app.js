@@ -251,36 +251,55 @@ const messages=[
  'Ready to try a mock interview?'
 ]
 const motion=matchMedia('(prefers-reduced-motion: reduce)')
-let messageIndex=0,messageTimer,typingTimer
+let messageIndex=0,messageTimer,typingTimer,paused=motion.matches
 const heroMessage=$('#hero-message')
 const typingMessage=$('#typing-message')
+const typedText=$('#typed-text')
+const untypedText=$('#untyped-text')
+const pauseMessages=$('#pause-messages')
+// Reserve room for every prompt at the current width so nearby controls stay put.
+for(const message of messages){
+ const size=document.createElement('span')
+ size.className='prompt-size'
+ size.setAttribute('aria-hidden','true')
+ size.textContent=message
+ heroMessage.parentElement.append(size)
+}
 function finishTyping(){
  clearInterval(typingTimer)
- typingMessage.classList.remove('typing')
+ typingMessage.hidden=true
  heroMessage.classList.remove('visually-hidden')
+}
+function scheduleMessage(){
+ if(!paused)messageTimer=setTimeout(nextMessage,5000)
 }
 function nextMessage(){
  messageIndex=(messageIndex+1)%messages.length
  const message=messages[messageIndex]
  heroMessage.textContent=message
- if(motion.matches)return
- let length=0
- typingMessage.textContent=''
+ if(motion.matches){scheduleMessage();return}
+ let length=1
+ typedText.textContent=message[0]
+ untypedText.textContent=message.slice(length)
  heroMessage.classList.add('visually-hidden')
- typingMessage.classList.add('typing')
+ typingMessage.hidden=false
  typingTimer=setInterval(()=>{
-   typingMessage.textContent=message.slice(0,++length)
-   if(length===message.length)finishTyping()
+   typedText.textContent=message.slice(0,++length)
+   untypedText.textContent=message.slice(length)
+   if(length===message.length){
+     finishTyping()
+     scheduleMessage()
+   }
  },34)
 }
-function setMessageRotation(paused){
- clearInterval(messageTimer)
+function setMessageRotation(shouldPause){
+ paused=shouldPause
+ clearTimeout(messageTimer)
  finishTyping()
- messageTimer=undefined
- $('#pause-messages').textContent=paused?'Play messages':'Pause messages'
- if(!paused)messageTimer=setInterval(nextMessage,5000)
+ pauseMessages.textContent=paused?'Play messages':'Pause messages'
+ scheduleMessage()
 }
-$('#pause-messages').onclick=()=>setMessageRotation(Boolean(messageTimer))
+pauseMessages.onclick=()=>setMessageRotation(!paused)
 motion.addEventListener('change',e=>setMessageRotation(e.matches))
 setMessageRotation(motion.matches)
 loadCompany()
